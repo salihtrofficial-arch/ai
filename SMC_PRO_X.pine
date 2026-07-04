@@ -1,0 +1,65 @@
+//@version=6
+strategy("SMC PRO X", overlay=true, pyramiding=0)
+
+// =====================================================
+// SMC PRO X - v0.1
+// Initial Framework
+// =====================================================
+
+// --- Inputs ---
+rr = input.float(1.5, "Risk Reward", step=0.1)
+pivotLen = input.int(5, "Pivot Length")
+
+// --- Swing Structure ---
+ph = ta.pivothigh(high, pivotLen, pivotLen)
+pl = ta.pivotlow(low, pivotLen, pivotLen)
+
+var float lastHigh = na
+var float lastLow = na
+
+if not na(ph)
+    lastHigh := ph
+
+if not na(pl)
+    lastLow := pl
+
+// --- Basic BOS Logic ---
+bullBOS = close > lastHigh
+bearBOS = close < lastLow
+
+// --- Trade State ---
+var bool inTrade = false
+
+longSignal = bullBOS and not inTrade
+shortSignal = bearBOS and not inTrade
+
+var float entry = na
+var float sl = na
+var float tp = na
+
+// --- Entries ---
+if longSignal
+    entry := close
+    sl := lastLow
+    tp := entry + (entry - sl) * rr
+    strategy.entry("LONG", strategy.long)
+    strategy.exit("LONG EXIT", "LONG", stop=sl, limit=tp)
+    inTrade := true
+
+if shortSignal
+    entry := close
+    sl := lastHigh
+    tp := entry - (sl - entry) * rr
+    strategy.entry("SHORT", strategy.short)
+    strategy.exit("SHORT EXIT", "SHORT", stop=sl, limit=tp)
+    inTrade := true
+
+if strategy.position_size == 0
+    inTrade := false
+
+// --- Visuals ---
+plot(strategy.position_size != 0 ? sl : na, color=color.red, linewidth=2, title="SL")
+plot(strategy.position_size != 0 ? tp : na, color=color.green, linewidth=2, title="TP")
+
+plotshape(longSignal, title="BUY", style=shape.labelup, location=location.belowbar, color=color.green, text="BUY")
+plotshape(shortSignal, title="SELL", style=shape.labeldown, location=location.abovebar, color=color.red, text="SELL")
