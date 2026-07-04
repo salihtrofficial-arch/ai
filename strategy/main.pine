@@ -1,0 +1,15 @@
+//@version=6
+strategy("ICT Scalper", overlay=true, initial_capital=10000)
+
+rr = input.float(1.5, "Risk Reward", minval=1.5)
+showSignals = input.bool(true, "Show Buy/Sell")
+
+// Placeholder for ICT + SMC logic
+longSignal = false
+shortSignal = false
+
+if longSignal
+    label.new(bar_index, low, "BUY", style=label.style_label_up)
+
+if shortSignal
+    label.new(bar_index, high, "SELL", style=label.style_label_down)
